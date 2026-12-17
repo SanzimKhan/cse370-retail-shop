@@ -32,20 +32,6 @@ def list_purchases():
         return jsonify(cur.fetchall())
 
 
-@purchases_bp.get("/purchases/<int:p_id>")
-@login_required
-@admin_required
-def purchase_items(p_id):
-    with get_db() as conn, conn.cursor() as cur:
-        cur.execute(
-            """SELECT pi.sku, pv.size, pv.color, pi.quantity, pi.unit_cost, pi.subtotal
-               FROM purchase_item pi JOIN product_variant pv ON pi.sku = pv.sku
-               WHERE pi.p_id = %s""",
-            (p_id,),
-        )
-        return jsonify(cur.fetchall())
-
-
 @purchases_bp.post("/purchases")
 @login_required
 @admin_required

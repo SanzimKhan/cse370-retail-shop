@@ -1,5 +1,5 @@
 """
-FEATURE: Sales (point of sale) + payments    (owner: Mafi)
+FEATURE: New sale (point of sale) + payment    (owner: Mafi)
 
 Tables used: SALE, SALE_ITEM, PAYMENT, PRODUCT_VARIANT, PURCHASE_ITEM
 Flow: cashier picks items -> we check stock -> save sale + items + payment
@@ -102,51 +102,3 @@ def create_sale():
         return jsonify(error=str(e)), 400
     finally:
         conn.close()
-
-
-@sales_bp.get("/sales")
-@login_required
-def list_sales():
-    with get_db() as conn, conn.cursor() as cur:
-        cur.execute(
-            """SELECT s.invoice_no, s.sale_date, s.discount, s.total, s.status,
-                      st.full_name AS staff_name, p.method
-               FROM sale s
-               JOIN staff st ON s.staff_id = st.staff_id
-               LEFT JOIN payment p ON p.invoice_no = s.invoice_no
-               ORDER BY s.invoice_no DESC
-               LIMIT 100"""
-        )
-        return jsonify(cur.fetchall())
-
-
-@sales_bp.get("/sales/<int:invoice_no>")
-@login_required
-def get_invoice(invoice_no):
-    """One invoice with its items. Also says how many of each item were already returned."""
-    with get_db() as conn, conn.cursor() as cur:
-        cur.execute(
-            """SELECT s.invoice_no, s.sale_date, s.discount, s.total, s.status, st.full_name AS staff_name
-               FROM sale s JOIN staff st ON s.staff_id = st.staff_id
-               WHERE s.invoice_no = %s""",
-            (invoice_no,),
-        )
-        sale = cur.fetchone()
-        if sale is None:
-            return jsonify(error="Invoice not found"), 404
-
-        cur.execute(
-            """SELECT si.sku, pv.size, pv.color, si.quantity, si.unit_price, si.subtotal,
-                      COALESCE(SUM(ri.quantity), 0) AS returned_qty
-               FROM sale_item si
-               JOIN product_variant pv ON si.sku = pv.sku
-               LEFT JOIN return_item ri ON ri.invoice_no = si.invoice_no AND ri.sku = si.sku
-               WHERE si.invoice_no = %s
-               GROUP BY si.sku, pv.size, pv.color, si.quantity, si.unit_price, si.subtotal""",
-            (invoice_no,),
-        )
-        sale["items"] = cur.fetchall()
-
-        cur.execute("SELECT method, amount, pay_date FROM payment WHERE invoice_no = %s", (invoice_no,))
-        sale["payments"] = cur.fetchall()
-    return jsonify(sale)

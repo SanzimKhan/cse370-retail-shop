@@ -1,10 +1,10 @@
-// Owner: Sanzim  -  admin adds staff (Admin or Cashier) and can deactivate them
+// Owner: Sanzim  -  admin adds staff (Admin or Cashier)
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 
 const EMPTY = { username: '', full_name: '', password: '', role: 'Cashier' }
 
-export default function Staff({ user }) {
+export default function Staff() {
   const [staff, setStaff] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [msg, setMsg] = useState({})
@@ -18,15 +18,6 @@ export default function Staff({ user }) {
       await api('/staff', 'POST', form)
       setForm(EMPTY)
       setMsg({ ok: 'Staff added' })
-      load()
-    } catch (err) {
-      setMsg({ error: err.message })
-    }
-  }
-
-  async function toggle(id) {
-    try {
-      await api(`/staff/${id}/status`, 'PUT')
       load()
     } catch (err) {
       setMsg({ error: err.message })
@@ -55,7 +46,7 @@ export default function Staff({ user }) {
       </form>
 
       <table>
-        <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Role</th><th>Status</th></tr></thead>
         <tbody>
           {staff.map((s) => (
             <tr key={s.staff_id}>
@@ -64,13 +55,6 @@ export default function Staff({ user }) {
               <td>{s.full_name}</td>
               <td>{s.role_name}</td>
               <td><span className={'badge ' + (s.status === 'active' ? 'green' : 'red')}>{s.status}</span></td>
-              <td>
-                {s.staff_id !== user.staff_id && (
-                  <button className="btn small gray" onClick={() => toggle(s.staff_id)}>
-                    {s.status === 'active' ? 'Deactivate' : 'Activate'}
-                  </button>
-                )}
-              </td>
             </tr>
           ))}
         </tbody>
