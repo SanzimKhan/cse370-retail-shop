@@ -7,7 +7,13 @@ export async function api(path, method = 'GET', body) {
     headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   })
-  const data = await res.json()
+  let data
+  try {
+    data = await res.json()
+  } catch {
+    // Flask did not answer (empty reply): it is not running, or it crashed
+    throw new Error('Backend is not running. Start MySQL in XAMPP, then run "npm run backend".')
+  }
   if (!res.ok) throw new Error(data.error || 'Something went wrong')
   return data
 }

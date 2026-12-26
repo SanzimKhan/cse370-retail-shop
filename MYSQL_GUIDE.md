@@ -66,6 +66,14 @@ SELECT * FROM sale;
 SELECT * FROM sale_item;
 SELECT * FROM payment;
 
+-- Mafi: returns and the refund for each item
+SELECT * FROM prod_return;
+SELECT * FROM return_item;
+
+-- Sanzim: expenses with their category
+SELECT e.expense_date, c.name, e.amount, e.description
+FROM expense e JOIN expense_category c ON e.cat_id = c.cat_id;
+
 -- Sanzim: staff with their role, and which sub-table they are in
 SELECT s.staff_id, s.username, r.role_name,
        (s.staff_id IN (SELECT staff_id FROM admin))   AS in_admin,

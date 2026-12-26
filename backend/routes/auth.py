@@ -122,3 +122,20 @@ def add_staff():
         return jsonify(error=str(e)), 400
     finally:
         conn.close()
+
+
+@auth_bp.put("/staff/<int:staff_id>/status")
+@login_required
+@admin_required
+def toggle_staff_status(staff_id):
+    if staff_id == session["staff_id"]:
+        return jsonify(error="You cannot deactivate yourself"), 400
+    with get_db() as conn, conn.cursor() as cur:
+        cur.execute(
+            """UPDATE staff
+               SET status = IF(status = 'active', 'inactive', 'active')
+               WHERE staff_id = %s""",
+            (staff_id,),
+        )
+        conn.commit()
+    return jsonify(ok=True)

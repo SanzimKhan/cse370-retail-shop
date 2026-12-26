@@ -1,11 +1,12 @@
 // Owner: Mahir  -  admin orders stock, then marks the order received (stock goes up)
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { api, taka } from '../api'
 
 export default function Purchases() {
   const [purchases, setPurchases] = useState([])
   const [products, setProducts] = useState([])
   const [lines, setLines] = useState([{ sku: '', quantity: 1, unit_cost: '' }])
+  const [details, setDetails] = useState({}) // p_id -> items, for the "View" button
   const [msg, setMsg] = useState({})
 
   const load = () => {
@@ -40,6 +41,12 @@ export default function Purchases() {
     } catch (err) {
       setMsg({ error: err.message })
     }
+  }
+
+  async function view(p_id) {
+    if (details[p_id]) return setDetails({ ...details, [p_id]: null }) // hide again
+    const items = await api('/purchases/' + p_id)
+    setDetails({ ...details, [p_id]: items })
   }
 
   const total = lines.reduce((sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.unit_cost) || 0), 0)
@@ -78,15 +85,29 @@ export default function Purchases() {
         <thead><tr><th>#</th><th>Date</th><th>Items</th><th>Amount</th><th>Admin</th><th>Status</th><th></th></tr></thead>
         <tbody>
           {purchases.map((p) => (
-            <tr key={p.p_id}>
-              <td>{p.p_id}</td>
-              <td>{p.purchase_date}</td>
-              <td>{p.item_count}</td>
-              <td>{taka(p.amount)}</td>
-              <td>{p.admin_name}</td>
-              <td><span className={'badge ' + (p.status === 'received' ? 'green' : 'orange')}>{p.status}</span></td>
-              <td>{p.status === 'ordered' && <button className="btn small" onClick={() => receive(p.p_id)}>Mark received</button>}</td>
-            </tr>
+            <Fragment key={p.p_id}>
+              <tr>
+                <td>{p.p_id}</td>
+                <td>{p.purchase_date}</td>
+                <td>{p.item_count}</td>
+                <td>{taka(p.amount)}</td>
+                <td>{p.admin_name}</td>
+                <td><span className={'badge ' + (p.status === 'received' ? 'green' : 'orange')}>{p.status}</span></td>
+                <td>
+                  <button className="btn small gray" onClick={() => view(p.p_id)}>View</button>{' '}
+                  {p.status === 'ordered' && <button className="btn small" onClick={() => receive(p.p_id)}>Mark received</button>}
+                </td>
+              </tr>
+              {details[p.p_id] && (
+                <tr>
+                  <td colSpan="7">
+                    {details[p.p_id].map((it) => (
+                      <div key={it.sku}>{it.sku} ({it.size}, {it.color}) — {it.quantity} × {taka(it.unit_cost)} = {taka(it.subtotal)}</div>
+                    ))}
+                  </td>
+                </tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>

@@ -1,15 +1,25 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import Products from './pages/Products'
 import Purchases from './pages/Purchases'
 import NewSale from './pages/NewSale'
+import Sales from './pages/Sales'
+import Returns from './pages/Returns'
+import Expenses from './pages/Expenses'
 import Staff from './pages/Staff'
 
 // Menu: which page, its label, and whether only admins can see it
 const PAGES = [
-  { key: 'newsale', label: 'New Sale', component: NewSale },           // Mafi
-  { key: 'purchases', label: 'Purchases', component: Purchases, adminOnly: true }, // Mahir
-  { key: 'staff', label: 'Staff', component: Staff, adminOnly: true },   // Sanzim
+  { key: 'newsale', label: 'New Sale', component: NewSale },
+  { key: 'sales', label: 'Sales History', component: Sales },
+  { key: 'returns', label: 'Returns', component: Returns },
+  { key: 'products', label: 'Products', component: Products },
+  { key: 'purchases', label: 'Purchases', component: Purchases, adminOnly: true },
+  { key: 'expenses', label: 'Expenses', component: Expenses },
+  { key: 'dashboard', label: 'Dashboard', component: Dashboard, adminOnly: true },
+  { key: 'staff', label: 'Staff', component: Staff, adminOnly: true },
 ]
 
 export default function App() {
