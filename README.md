@@ -18,6 +18,8 @@ frontend/src/
 ## How to run (every member should do this on their own laptop)
 
 > MySQL setup, phpMyAdmin, demo queries and common errors: see **[MYSQL_GUIDE.md](MYSQL_GUIDE.md)**.
+> First time on your PC? Follow **[Setup_Guide.pdf](docs/Setup_Guide.pdf)**.
+> Questions for everyone: **[Viva_Common_Questions.pdf](docs/Viva_Common_Questions.pdf)**.
 > Viva preparation, one sheet per member: **[Mahir](docs/Viva_Mahir.pdf)**, **[Mafi](docs/Viva_Mafi.pdf)**, **[Sanzim](docs/Viva_Sanzim.pdf)**.
 > Older sheets for the whole project (written before the Stock Report and the new design): [Viva_Guide.pdf](docs/Viva_Guide.pdf), [SQL questions](docs/Viva_Questions_SQL.md).
 
