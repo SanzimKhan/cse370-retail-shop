@@ -11,7 +11,6 @@ import Returns from './pages/Returns'
 import Expenses from './pages/Expenses'
 import Staff from './pages/Staff'
 
-// Menu: which page, its label, and whether only admins can see it
 const PAGES = [
   { key: 'newsale', label: 'New Sale', component: NewSale },
   { key: 'sales', label: 'Sales History', component: Sales },
@@ -25,11 +24,10 @@ const PAGES = [
 ]
 
 export default function App() {
-  const [user, setUser] = useState(null)      // logged-in staff, or null
+  const [user, setUser] = useState(null)
   const [checking, setChecking] = useState(true)
   const [page, setPage] = useState('newsale')
 
-  // On first load, ask the backend if we are already logged in
   useEffect(() => {
     api('/me').then(setUser).catch(() => {}).finally(() => setChecking(false))
   }, [])

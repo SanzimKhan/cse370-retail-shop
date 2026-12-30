@@ -1,10 +1,3 @@
-"""
-FEATURE: Purchases - buying stock from suppliers   (owner: Mahir)
-
-Tables used: PURCHASE, PURCHASE_ITEM, PRODUCT_VARIANT, ADMIN
-Flow: admin creates a purchase (status 'ordered') -> when goods arrive,
-      admin marks it 'received' -> stock quantity goes up.
-"""
 from datetime import date
 
 from flask import Blueprint, jsonify, request, session
@@ -50,25 +43,22 @@ def purchase_items(p_id):
 @login_required
 @admin_required
 def create_purchase():
-    """Body: { "items": [ {"sku": "TSH-BLK-M", "quantity": 10, "unit_cost": 250}, ... ] }"""
     items = request.get_json().get("items", [])
     if not items:
         return jsonify(error="Add at least one item"), 400
     skus = [it["sku"] for it in items]
-    if len(set(skus)) != len(skus):   # the primary key is (p_id, sku)
+    if len(set(skus)) != len(skus):
         return jsonify(error="The same SKU is on two lines. Put it on one line."), 400
 
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            # 1) the purchase header (amount filled in after we add the items)
             cur.execute(
                 "INSERT INTO purchase (purchase_date, amount, status, admin_id) VALUES (%s, 0, 'ordered', %s)",
                 (date.today(), session["staff_id"]),
             )
             p_id = cur.lastrowid
 
-            # 2) one row per item
             total = 0
             for it in items:
                 qty, cost = int(it["quantity"]), float(it["unit_cost"])
@@ -82,12 +72,11 @@ def create_purchase():
                     (p_id, it["sku"], qty, cost, subtotal),
                 )
 
-            # 3) store the total
             cur.execute("UPDATE purchase SET amount = %s WHERE p_id = %s", (total, p_id))
-        conn.commit()          # all three steps succeed together ...
+        conn.commit()
         return jsonify(p_id=p_id), 201
     except Exception as e:
-        conn.rollback()        # ... or none of them are saved
+        conn.rollback()
         return jsonify(error=str(e)), 400
     finally:
         conn.close()
@@ -100,7 +89,6 @@ def receive_purchase(p_id):
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            # FOR UPDATE locks this row, so a double click cannot add the stock twice
             cur.execute("SELECT status FROM purchase WHERE p_id = %s FOR UPDATE", (p_id,))
             row = cur.fetchone()
             if row is None:
@@ -108,7 +96,6 @@ def receive_purchase(p_id):
             if row["status"] == "received":
                 return jsonify(error="Already received"), 400
 
-            # Add every purchased quantity onto the product stock (UPDATE with JOIN)
             cur.execute(
                 """UPDATE product_variant pv
                    JOIN purchase_item pi ON pv.sku = pi.sku

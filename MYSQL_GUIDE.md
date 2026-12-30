@@ -51,30 +51,30 @@ Or use the command line:
 C:\xampp\mysql\bin\mysql.exe -u root retail_shop
 ```
 
-## Useful queries for the demo
+## Useful queries
 
 ```sql
 -- stock of every product
 SELECT sku, quantity FROM product_variant;
 
--- Mahir: purchases and their items
+-- purchases and their items
 SELECT * FROM purchase;
 SELECT * FROM purchase_item;
 
--- Mafi: sales, their items and payments
+-- sales, their items and payments
 SELECT * FROM sale;
 SELECT * FROM sale_item;
 SELECT * FROM payment;
 
--- Mafi: returns and the refund for each item
+-- returns and the refund for each item
 SELECT * FROM prod_return;
 SELECT * FROM return_item;
 
--- Sanzim: expenses with their category
+-- expenses with their category
 SELECT e.expense_date, c.name, e.amount, e.description
 FROM expense e JOIN expense_category c ON e.cat_id = c.cat_id;
 
--- Sanzim: staff with their role, and which sub-table they are in
+-- staff with their role, and which sub-table they are in
 SELECT s.staff_id, s.username, r.role_name,
        (s.staff_id IN (SELECT staff_id FROM admin))   AS in_admin,
        (s.staff_id IN (SELECT staff_id FROM cashier)) AS in_cashier

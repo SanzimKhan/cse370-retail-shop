@@ -1,4 +1,3 @@
-// Owner: Sanzim
 import { useState } from 'react'
 import { api } from '../api'
 import Message from '../Message'

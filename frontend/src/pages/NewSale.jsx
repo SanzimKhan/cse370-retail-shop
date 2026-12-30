@@ -1,11 +1,10 @@
-// Owner: Mafi  -  point of sale: build a cart, apply discount, take payment
 import { useEffect, useState } from 'react'
 import { api, taka } from '../api'
 import Message from '../Message'
 
 export default function NewSale() {
   const [products, setProducts] = useState([])
-  const [cart, setCart] = useState([]) // [{ sku, size, color, price, quantity, stock }]
+  const [cart, setCart] = useState([])
   const [sku, setSku] = useState('')
   const [discount, setDiscount] = useState(0)
   const [method, setMethod] = useState('cash')
@@ -14,7 +13,6 @@ export default function NewSale() {
   const loadProducts = () => api('/products').then(setProducts)
   useEffect(() => { loadProducts() }, [])
 
-  // The cart lives only in React state. No SQL runs until "Complete sale".
   function addToCart() {
     const p = products.find((x) => x.sku === sku)
     if (!p) return
@@ -41,7 +39,7 @@ export default function NewSale() {
       setMsg({ ok: `Sale complete. Invoice #${res.invoice_no}, total ${taka(res.total)}` })
       setCart([])
       setDiscount(0)
-      loadProducts() // stock numbers changed
+      loadProducts()
     } catch (err) {
       setMsg({ error: err.message })
     }

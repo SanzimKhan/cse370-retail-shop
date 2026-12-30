@@ -1,8 +1,3 @@
-"""
-FEATURE: Login + staff management          (owner: Sanzim)
-
-Tables used: STAFF, ROLE, ADMIN, CASHIER
-"""
 from functools import wraps
 
 from flask import Blueprint, jsonify, request, session
@@ -12,8 +7,6 @@ from db import get_db
 
 auth_bp = Blueprint("auth", __name__)
 
-
-# ---------- helpers other files use to protect their routes ----------
 
 def login_required(fn):
     @wraps(fn)
@@ -33,13 +26,10 @@ def admin_required(fn):
     return wrapper
 
 
-# ---------- login / logout ----------
-
 @auth_bp.post("/login")
 def login():
     data = request.get_json()
     with get_db() as conn, conn.cursor() as cur:
-        # JOIN staff with role so we know if this person is an Admin or Cashier
         cur.execute(
             """SELECT s.staff_id, s.username, s.full_name, s.password_hash, s.status, r.role_name
                FROM staff s JOIN role r ON s.role_id = r.role_id
@@ -53,7 +43,6 @@ def login():
     if user["status"] != "active":
         return jsonify(error="This account is inactive"), 403
 
-    # Flask remembers these in a signed cookie for later requests
     session["staff_id"] = user["staff_id"]
     session["role"] = user["role_name"]
     session["full_name"] = user["full_name"]
@@ -72,8 +61,6 @@ def me():
         return jsonify(error="not logged in"), 401
     return jsonify(staff_id=session["staff_id"], full_name=session["full_name"], role=session["role"])
 
-
-# ---------- staff management (admin only) ----------
 
 @auth_bp.get("/staff")
 @login_required
@@ -110,7 +97,6 @@ def add_staff():
                 (data["username"], data["full_name"], generate_password_hash(data["password"]), role),
             )
             new_id = cur.lastrowid
-            # Disjoint specialization: put the new staff in exactly ONE sub-table
             if role == "Admin":
                 cur.execute("INSERT INTO admin (staff_id) VALUES (%s)", (new_id,))
             else:

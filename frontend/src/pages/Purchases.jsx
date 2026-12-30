@@ -1,4 +1,3 @@
-// Owner: Mahir  -  admin orders stock, then marks the order received (stock goes up)
 import { Fragment, useEffect, useState } from 'react'
 import { api, taka } from '../api'
 import Message from '../Message'
@@ -7,12 +6,12 @@ export default function Purchases() {
   const [purchases, setPurchases] = useState([])
   const [products, setProducts] = useState([])
   const [lines, setLines] = useState([{ sku: '', quantity: 1, unit_cost: '' }])
-  const [details, setDetails] = useState({}) // p_id -> items, for the "View" button
+  const [details, setDetails] = useState({})
   const [msg, setMsg] = useState({})
 
   const load = () => {
     api('/purchases').then(setPurchases)
-    api('/products').then(setProducts) // reload stock numbers too
+    api('/products').then(setProducts)
   }
   useEffect(() => { load() }, [])
 
@@ -45,7 +44,7 @@ export default function Purchases() {
   }
 
   async function view(p_id) {
-    if (details[p_id]) return setDetails({ ...details, [p_id]: null }) // hide again
+    if (details[p_id]) return setDetails({ ...details, [p_id]: null })
     const items = await api('/purchases/' + p_id)
     setDetails({ ...details, [p_id]: items })
   }

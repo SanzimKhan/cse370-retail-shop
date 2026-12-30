@@ -1,8 +1,3 @@
-"""
-FEATURE: Shop expenses                       (owner: Sanzim)
-
-Tables used: EXPENSE, EXPENSE_CATEGORY, STAFF
-"""
 from datetime import date
 
 from flask import Blueprint, jsonify, request, session
@@ -40,7 +35,6 @@ def add_category():
 @expenses_bp.get("/expenses")
 @login_required
 def list_expenses():
-    """Optional filter: ?month=2026-12"""
     month = request.args.get("month")
     sql = """SELECT e.expense_id, e.amount, e.expense_date, e.description,
                     c.name AS category, s.full_name AS staff_name
@@ -56,7 +50,6 @@ def list_expenses():
     with get_db() as conn, conn.cursor() as cur:
         cur.execute(sql, params)
         expenses = cur.fetchall()
-        # total per category for the same period (GROUP BY)
         cur.execute(
             """SELECT c.name AS category, SUM(e.amount) AS total
                FROM expense e JOIN expense_category c ON e.cat_id = c.cat_id

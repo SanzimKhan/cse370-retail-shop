@@ -1,4 +1,3 @@
-// Owner: Mahir  -  stock report: in stock = purchased - sold + returned
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 

@@ -1,14 +1,6 @@
--- =====================================================================
--- Retail Shop Management System  -  database schema (MySQL / MariaDB)
--- Follows our approved relational schema one table at a time.
--- Run:  mysql -u root < schema.sql      (or paste into phpMyAdmin)
--- =====================================================================
-
 DROP DATABASE IF EXISTS retail_shop;
 CREATE DATABASE retail_shop;
 USE retail_shop;
-
--- ---------- Staff side ----------
 
 CREATE TABLE role (
     role_id   INT AUTO_INCREMENT PRIMARY KEY,
@@ -20,12 +12,11 @@ CREATE TABLE staff (
     username      VARCHAR(50)  NOT NULL UNIQUE,
     full_name     VARCHAR(100) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    status        VARCHAR(20)  NOT NULL DEFAULT 'active',   -- active / inactive
+    status        VARCHAR(20)  NOT NULL DEFAULT 'active',
     role_id       INT NOT NULL,
     FOREIGN KEY (role_id) REFERENCES role(role_id)
 );
 
--- Disjoint specialization of STAFF: a staff member is in exactly one of these.
 CREATE TABLE admin (
     staff_id INT PRIMARY KEY,
     FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE CASCADE
@@ -36,8 +27,6 @@ CREATE TABLE cashier (
     FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE CASCADE
 );
 
--- ---------- Inventory ----------
-
 CREATE TABLE product_variant (
     sku           VARCHAR(30) PRIMARY KEY,
     size          VARCHAR(10)  NOT NULL,
@@ -46,13 +35,11 @@ CREATE TABLE product_variant (
     selling_price DECIMAL(10,2) NOT NULL
 );
 
--- ---------- Purchases (stock coming IN, recorded by an admin) ----------
-
 CREATE TABLE purchase (
     p_id          INT AUTO_INCREMENT PRIMARY KEY,
     purchase_date DATE NOT NULL,
     amount        DECIMAL(10,2) NOT NULL DEFAULT 0,
-    status        VARCHAR(20) NOT NULL DEFAULT 'ordered',  -- ordered / received
+    status        VARCHAR(20) NOT NULL DEFAULT 'ordered',
     admin_id      INT NOT NULL,
     FOREIGN KEY (admin_id) REFERENCES admin(staff_id)
 );
@@ -68,14 +55,12 @@ CREATE TABLE purchase_item (
     FOREIGN KEY (sku)  REFERENCES product_variant(sku)
 );
 
--- ---------- Sales (stock going OUT, processed by any staff) ----------
-
 CREATE TABLE sale (
     invoice_no INT AUTO_INCREMENT PRIMARY KEY,
     sale_date  DATETIME NOT NULL,
     discount   DECIMAL(10,2) NOT NULL DEFAULT 0,
     total      DECIMAL(10,2) NOT NULL,
-    status     VARCHAR(20) NOT NULL DEFAULT 'completed',  -- completed / returned
+    status     VARCHAR(20) NOT NULL DEFAULT 'completed',
     staff_id   INT NOT NULL,
     FOREIGN KEY (staff_id) REFERENCES staff(staff_id)
 );
@@ -85,7 +70,7 @@ CREATE TABLE sale_item (
     sku               VARCHAR(30) NOT NULL,
     quantity          INT NOT NULL,
     unit_price        DECIMAL(10,2) NOT NULL,
-    unit_cost_at_sale DECIMAL(10,2) NOT NULL,  -- remembered so profit stays correct later
+    unit_cost_at_sale DECIMAL(10,2) NOT NULL,
     subtotal          DECIMAL(10,2) NOT NULL,
     PRIMARY KEY (invoice_no, sku),
     FOREIGN KEY (invoice_no) REFERENCES sale(invoice_no) ON DELETE CASCADE,
@@ -95,13 +80,11 @@ CREATE TABLE sale_item (
 CREATE TABLE payment (
     pay_id     INT AUTO_INCREMENT PRIMARY KEY,
     invoice_no INT NOT NULL,
-    method     VARCHAR(20) NOT NULL,      -- cash / card / bkash
+    method     VARCHAR(20) NOT NULL,
     amount     DECIMAL(10,2) NOT NULL,
     pay_date   DATETIME NOT NULL,
     FOREIGN KEY (invoice_no) REFERENCES sale(invoice_no) ON DELETE CASCADE
 );
-
--- ---------- Returns ----------
 
 CREATE TABLE prod_return (
     return_id   INT AUTO_INCREMENT PRIMARY KEY,
@@ -121,11 +104,9 @@ CREATE TABLE return_item (
     refund_amount DECIMAL(10,2) NOT NULL,
     PRIMARY KEY (return_id, sku),
     FOREIGN KEY (return_id) REFERENCES prod_return(return_id) ON DELETE CASCADE,
-    -- a returned line must be a line that was actually sold on that invoice
+
     FOREIGN KEY (invoice_no, sku) REFERENCES sale_item(invoice_no, sku)
 );
-
--- ---------- Expenses ----------
 
 CREATE TABLE expense_category (
     cat_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -142,8 +123,6 @@ CREATE TABLE expense (
     FOREIGN KEY (cat_id)   REFERENCES expense_category(cat_id),
     FOREIGN KEY (staff_id) REFERENCES staff(staff_id)
 );
-
--- ---------- Starting data (staff accounts are added by seed.py) ----------
 
 INSERT INTO role (role_name) VALUES ('Admin'), ('Cashier');
 

@@ -1,4 +1,3 @@
-// Owner: Sanzim  -  monthly profit report (admin only)
 import { useEffect, useState } from 'react'
 import { api, taka, todayStr } from '../api'
 

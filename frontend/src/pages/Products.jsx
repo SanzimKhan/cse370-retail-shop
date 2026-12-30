@@ -1,4 +1,3 @@
-// Owner: Mahir  -  product variants: search, add, edit price, delete
 import { useEffect, useState } from 'react'
 import { api, taka } from '../api'
 import Message from '../Message'
@@ -9,7 +8,7 @@ export default function Products({ user }) {
   const [products, setProducts] = useState([])
   const [search, setSearch] = useState('')
   const [form, setForm] = useState(EMPTY)
-  const [editing, setEditing] = useState(null) // sku being edited, or null
+  const [editing, setEditing] = useState(null)
   const [msg, setMsg] = useState({})
   const isAdmin = user.role === 'Admin'
 

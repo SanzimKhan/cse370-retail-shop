@@ -1,10 +1,3 @@
-"""
-FEATURE: Product returns                     (owner: Mafi)
-
-Tables used: PROD_RETURN, RETURN_ITEM, SALE, SALE_ITEM, PRODUCT_VARIANT
-Flow: look up an invoice -> choose how many of each item come back ->
-      save the return, put the stock back, update the sale status.
-"""
 from datetime import datetime
 
 from flask import Blueprint, jsonify, request, session
@@ -18,7 +11,6 @@ returns_bp = Blueprint("returns", __name__)
 @returns_bp.post("/returns")
 @login_required
 def create_return():
-    """Body: { "invoice_no": 5, "items": [{"sku": "TSH-BLK-M", "quantity": 1}] }"""
     d = request.get_json()
     invoice_no = int(d["invoice_no"])
     items = [it for it in d.get("items", []) if int(it.get("quantity") or 0) > 0]
@@ -28,13 +20,10 @@ def create_return():
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            # FOR UPDATE locks this sale until commit, so two returns cannot run at once
             cur.execute("SELECT discount, total FROM sale WHERE invoice_no = %s FOR UPDATE", (invoice_no,))
             sale = cur.fetchone()
             if sale is None:
                 raise ValueError("Invoice not found")
-            # If the customer got a discount, refund the same share of discount.
-            # e.g. bill 1000, discount 100 -> customer paid 90%, so refund 90% of the price.
             gross = float(sale["total"]) + float(sale["discount"])
             paid_ratio = float(sale["total"]) / gross if gross else 0
 
@@ -47,7 +36,6 @@ def create_return():
             for it in items:
                 sku, qty = it["sku"], int(it["quantity"])
 
-                # How many were sold, and how many already came back earlier?
                 cur.execute(
                     """SELECT si.quantity, si.unit_price,
                               (SELECT COALESCE(SUM(ri.quantity), 0) FROM return_item ri
@@ -68,10 +56,8 @@ def create_return():
                        VALUES (%s, %s, %s, %s, %s)""",
                     (return_id, sku, invoice_no, qty, refund),
                 )
-                # Item goes back on the shelf
                 cur.execute("UPDATE product_variant SET quantity = quantity + %s WHERE sku = %s", (qty, sku))
 
-            # Everything returned? -> 'returned', otherwise 'partially_returned'
             cur.execute(
                 """SELECT SUM(si.quantity) AS sold,
                           (SELECT SUM(quantity) FROM return_item WHERE invoice_no = %s) AS back

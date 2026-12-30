@@ -1,9 +1,3 @@
-"""
-FEATURE: Dashboard / profit report           (owner: Sanzim)
-
-Reads from almost every table with aggregate queries (SUM, COUNT, GROUP BY).
-Profit = sales - refunds - cost of goods actually kept by customers - expenses
-"""
 from flask import Blueprint, jsonify, request
 
 from db import get_db
@@ -16,8 +10,7 @@ reports_bp = Blueprint("reports", __name__)
 @login_required
 @admin_required
 def dashboard():
-    """?month=2026-12  (defaults to the current month)"""
-    month = request.args.get("month")  # 'YYYY-MM'
+    month = request.args.get("month")
     with get_db() as conn, conn.cursor() as cur:
         if not month:
             cur.execute("SELECT DATE_FORMAT(CURDATE(), '%Y-%m') AS m")
@@ -30,7 +23,6 @@ def dashboard():
         )
         sales = cur.fetchone()
 
-        # cost of the goods we sold, using the cost remembered at sale time
         cur.execute(
             """SELECT COALESCE(SUM(si.quantity * si.unit_cost_at_sale), 0) AS cogs
                FROM sale_item si JOIN sale s ON si.invoice_no = s.invoice_no
@@ -39,7 +31,6 @@ def dashboard():
         )
         cogs = cur.fetchone()["cogs"]
 
-        # refunds given, and the cost of those items (they came back to stock)
         cur.execute(
             """SELECT COALESCE(SUM(ri.refund_amount), 0) AS refunds,
                       COALESCE(SUM(ri.quantity * si.unit_cost_at_sale), 0) AS returned_cost

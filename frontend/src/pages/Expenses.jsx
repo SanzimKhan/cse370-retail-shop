@@ -1,10 +1,9 @@
-// Owner: Sanzim  -  record shop expenses, filter by month, totals per category
 import { useEffect, useState } from 'react'
 import { api, taka, todayStr as today } from '../api'
 import Message from '../Message'
 
 export default function Expenses({ user }) {
-  const [month, setMonth] = useState(today().slice(0, 7)) // 'YYYY-MM'
+  const [month, setMonth] = useState(today().slice(0, 7))
   const [data, setData] = useState({ expenses: [], by_category: [] })
   const [categories, setCategories] = useState([])
   const [form, setForm] = useState({ amount: '', expense_date: today(), description: '', cat_id: '' })

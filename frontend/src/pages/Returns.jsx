@@ -1,4 +1,3 @@
-// Owner: Mafi  -  find an invoice, choose items to return, refund + restock
 import { useEffect, useState } from 'react'
 import { api, taka } from '../api'
 import Message from '../Message'
@@ -7,7 +6,7 @@ export default function Returns() {
   const [returns, setReturns] = useState([])
   const [invoiceNo, setInvoiceNo] = useState('')
   const [invoice, setInvoice] = useState(null)
-  const [qty, setQty] = useState({}) // sku -> how many to return
+  const [qty, setQty] = useState({})
   const [msg, setMsg] = useState({})
 
   const load = () => api('/returns').then(setReturns)

@@ -1,10 +1,3 @@
-"""
-FEATURE: Sales (point of sale) + payments    (owner: Mafi)
-
-Tables used: SALE, SALE_ITEM, PAYMENT, PRODUCT_VARIANT, PURCHASE_ITEM
-Flow: cashier picks items -> we check stock -> save sale + items + payment
-      -> stock goes down.  All inside ONE transaction.
-"""
 from datetime import datetime
 
 from flask import Blueprint, jsonify, request, session
@@ -18,7 +11,6 @@ PAYMENT_METHODS = ("cash", "card", "bkash")
 
 
 def latest_unit_cost(cur, sku):
-    """What did we last pay for this SKU? Used to fill unit_cost_at_sale (for profit)."""
     cur.execute(
         """SELECT pi.unit_cost
            FROM purchase_item pi JOIN purchase p ON pi.p_id = p.p_id
@@ -34,7 +26,6 @@ def latest_unit_cost(cur, sku):
 @sales_bp.post("/sales")
 @login_required
 def create_sale():
-    """Body: { "items": [{"sku": "TSH-BLK-M", "quantity": 2}], "discount": 50, "method": "cash" }"""
     d = request.get_json()
     items = d.get("items", [])
     discount = float(d.get("discount") or 0)
@@ -49,7 +40,6 @@ def create_sale():
     try:
         with conn.cursor() as cur:
             now = datetime.now()
-            # 1) sale header first (total is updated at the end)
             cur.execute(
                 "INSERT INTO sale (sale_date, discount, total, status, staff_id) VALUES (%s, %s, 0, 'completed', %s)",
                 (now, discount, session["staff_id"]),
@@ -67,8 +57,6 @@ def create_sale():
                 if product is None:
                     raise ValueError(f"SKU {sku} does not exist")
 
-                # 2) take the stock out. The "quantity >= %s" condition means the
-                #    UPDATE changes 0 rows when there is not enough stock.
                 cur.execute(
                     "UPDATE product_variant SET quantity = quantity - %s WHERE sku = %s AND quantity >= %s",
                     (qty, sku, qty),
@@ -89,7 +77,6 @@ def create_sale():
                 raise ValueError("Discount must be between 0 and the bill amount")
             total = gross - discount
 
-            # 3) final total + the payment record
             cur.execute("UPDATE sale SET total = %s WHERE invoice_no = %s", (total, invoice_no))
             cur.execute(
                 "INSERT INTO payment (invoice_no, method, amount, pay_date) VALUES (%s, %s, %s, %s)",
@@ -98,7 +85,7 @@ def create_sale():
         conn.commit()
         return jsonify(invoice_no=invoice_no, total=total), 201
     except Exception as e:
-        conn.rollback()   # stock changes are undone too
+        conn.rollback()
         return jsonify(error=str(e)), 400
     finally:
         conn.close()
@@ -123,7 +110,6 @@ def list_sales():
 @sales_bp.get("/sales/<int:invoice_no>")
 @login_required
 def get_invoice(invoice_no):
-    """One invoice with its items. Also says how many of each item were already returned."""
     with get_db() as conn, conn.cursor() as cur:
         cur.execute(
             """SELECT s.invoice_no, s.sale_date, s.discount, s.total, s.status, st.full_name AS staff_name

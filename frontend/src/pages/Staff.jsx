@@ -1,4 +1,3 @@
-// Owner: Sanzim  -  admin adds staff (Admin or Cashier) and can deactivate them
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import Message from '../Message'

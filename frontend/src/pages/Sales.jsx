@@ -1,13 +1,11 @@
-// Owner: Mafi  -  list of sales; "View" opens the full invoice
 import { useEffect, useState } from 'react'
 import { api, taka } from '../api'
 
-// 'partially_returned' -> 'partially returned'
 const statusText = (s) => s.replace('_', ' ')
 
 export default function Sales() {
   const [sales, setSales] = useState([])
-  const [invoice, setInvoice] = useState(null) // the invoice being viewed, or null
+  const [invoice, setInvoice] = useState(null)
 
   useEffect(() => { api('/sales').then(setSales) }, [])
 
