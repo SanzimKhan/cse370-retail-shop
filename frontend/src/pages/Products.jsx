@@ -1,6 +1,7 @@
 // Owner: Mahir  -  product variants: search, add, edit price, delete
 import { useEffect, useState } from 'react'
 import { api, taka } from '../api'
+import Message from '../Message'
 
 const EMPTY = { sku: '', size: '', color: '', selling_price: '' }
 
@@ -49,42 +50,41 @@ export default function Products({ user }) {
   return (
     <>
       <h1>Products</h1>
-      {msg.error && <div className="error">{msg.error}</div>}
-      {msg.ok && <div className="ok">{msg.ok}</div>}
+      <Message msg={msg} />
 
       {isAdmin && (
-        <form className="card row" onSubmit={save}>
+        <form className="box row" onSubmit={save}>
           <label>SKU <input value={form.sku} onChange={set('sku')} disabled={!!editing} required /></label>
           <label>Size <input value={form.size} onChange={set('size')} required /></label>
           <label>Color <input value={form.color} onChange={set('color')} required /></label>
           <label>Selling price <input type="number" step="0.01" value={form.selling_price} onChange={set('selling_price')} required /></label>
           <button className="btn">{editing ? 'Save changes' : 'Add product'}</button>
-          {editing && <button type="button" className="btn gray" onClick={() => { setEditing(null); setForm(EMPTY) }}>Cancel</button>}
+          {editing && <button type="button" className="btn plain" onClick={() => { setEditing(null); setForm(EMPTY) }}>Cancel</button>}
         </form>
       )}
 
-      <input placeholder="Search SKU, size or color..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ marginBottom: 12, width: 300 }} />
+      <input placeholder="Search SKU, size or color..." value={search} onChange={(e) => setSearch(e.target.value)} className="search" aria-label="Search products" />
 
-      <table>
-        <thead><tr><th>SKU</th><th>Size</th><th>Color</th><th>In stock</th><th>Price</th>{isAdmin && <th></th>}</tr></thead>
+      <div className="scroll"><table>
+        <thead><tr><th>SKU</th><th>Size</th><th>Color</th><th className="num">In stock</th><th className="num">Price</th>{isAdmin && <th></th>}</tr></thead>
         <tbody>
           {products.map((p) => (
-            <tr key={p.sku} className={p.low_stock ? 'low' : ''}>
+            <tr key={p.sku}>
               <td>{p.sku}</td>
               <td>{p.size}</td>
               <td>{p.color}</td>
-              <td>{p.quantity} {p.low_stock ? <span className="badge orange">low</span> : null}</td>
-              <td>{taka(p.selling_price)}</td>
+              <td className={p.low_stock ? 'num low' : 'num'}>{p.quantity}{p.low_stock ? ' (low)' : ''}</td>
+              <td className="num">{taka(p.selling_price)}</td>
               {isAdmin && (
                 <td>
-                  <button className="btn small gray" onClick={() => startEdit(p)}>Edit</button>{' '}
-                  <button className="btn small red" onClick={() => remove(p.sku)}>Delete</button>
+                  <button className="btn small plain" onClick={() => startEdit(p)}>Edit</button>{' '}
+                  <button className="btn small danger" onClick={() => remove(p.sku)}>Delete</button>
                 </td>
               )}
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   )
 }

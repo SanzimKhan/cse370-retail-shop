@@ -4,7 +4,7 @@ We use the MySQL (MariaDB) server that comes with **XAMPP**. The backend connect
 
 | Setting | Value |
 |---|---|
-| Host / port | `localhost` / `3306` |
+| Host / port | `127.0.0.1` (this PC) / `3306` |
 | User | `root` |
 | Password | *(empty: the XAMPP default)* |
 | Database | `retail_shop` |

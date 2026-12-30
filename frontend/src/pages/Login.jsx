@@ -1,6 +1,7 @@
 // Owner: Sanzim
 import { useState } from 'react'
 import { api } from '../api'
+import Message from '../Message'
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('')
@@ -18,14 +19,12 @@ export default function Login({ onLogin }) {
   }
 
   return (
-    <form className="card login" onSubmit={submit}>
+    <form className="box login" onSubmit={submit}>
       <h1>Retail Shop Login</h1>
-      {error && <div className="error">{error}</div>}
+      <Message msg={{ error }} />
       <label>Username <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus /></label>
-      <br />
       <label>Password <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      <br />
-      <button className="btn" style={{ width: '100%' }}>Log in</button>
+      <button className="btn">Log in</button>
     </form>
   )
 }

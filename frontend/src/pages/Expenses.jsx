@@ -1,6 +1,7 @@
 // Owner: Sanzim  -  record shop expenses, filter by month, totals per category
 import { useEffect, useState } from 'react'
 import { api, taka, todayStr as today } from '../api'
+import Message from '../Message'
 
 export default function Expenses({ user }) {
   const [month, setMonth] = useState(today().slice(0, 7)) // 'YYYY-MM'
@@ -55,10 +56,9 @@ export default function Expenses({ user }) {
   return (
     <>
       <h1>Expenses</h1>
-      {msg.error && <div className="error">{msg.error}</div>}
-      {msg.ok && <div className="ok">{msg.ok}</div>}
+      <Message msg={msg} />
 
-      <form className="card row" onSubmit={add}>
+      <form className="box row" onSubmit={add}>
         <label>Amount <input type="number" step="0.01" value={form.amount} onChange={set('amount')} required /></label>
         <label>Date <input type="date" value={form.expense_date} onChange={set('expense_date')} required /></label>
         <label>Category
@@ -72,38 +72,43 @@ export default function Expenses({ user }) {
       </form>
 
       {isAdmin && (
-        <form className="card row" onSubmit={addCategory}>
+        <form className="box row" onSubmit={addCategory}>
           <label>New category <input value={newCat} onChange={(e) => setNewCat(e.target.value)} required /></label>
-          <button className="btn gray">Add category</button>
+          <button className="btn plain">Add category</button>
         </form>
       )}
 
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="row">
         <label>Month <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>
-        <strong style={{ marginLeft: 16 }}>Total: {taka(total)}</strong>
+        <strong>Total: {taka(total)}</strong>
       </div>
 
-      <div className="row" style={{ marginBottom: 12 }}>
-        {data.by_category.map((c) => (
-          <span key={c.category} className="badge">{c.category}: {taka(c.total)}</span>
-        ))}
-      </div>
+      <table className="report">
+        <thead><tr><th>Category</th><th className="num">Total this month</th></tr></thead>
+        <tbody>
+          {data.by_category.map((c) => (
+            <tr key={c.category}><td>{c.category}</td><td className="num">{taka(c.total)}</td></tr>
+          ))}
+          {data.by_category.length === 0 && <tr><td colSpan="2" className="empty">No expenses</td></tr>}
+        </tbody>
+      </table>
+      <br />
 
-      <table>
-        <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>By</th><th></th></tr></thead>
+      <div className="scroll"><table>
+        <thead><tr><th>Date</th><th>Category</th><th>Description</th><th className="num">Amount</th><th>By</th><th></th></tr></thead>
         <tbody>
           {data.expenses.map((x) => (
             <tr key={x.expense_id}>
               <td>{x.expense_date}</td>
               <td>{x.category}</td>
               <td>{x.description}</td>
-              <td>{taka(x.amount)}</td>
+              <td className="num">{taka(x.amount)}</td>
               <td>{x.staff_name}</td>
-              <td>{isAdmin && <button className="btn small red" onClick={() => remove(x.expense_id)}>Delete</button>}</td>
+              <td>{isAdmin && <button className="btn small danger" onClick={() => remove(x.expense_id)}>Delete</button>}</td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   )
 }

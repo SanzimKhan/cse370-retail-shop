@@ -9,51 +9,45 @@ export default function Dashboard() {
   useEffect(() => { api('/dashboard?month=' + month).then(setD) }, [month])
   if (!d) return null
 
-  const stats = [
-    ['Sales', d.sale_count],
-    ['Revenue', taka(d.revenue)],
-    ['Refunds', taka(d.refunds)],
-    ['Cost of goods', taka(d.cogs)],
-    ['Expenses', taka(d.expenses)],
-    ['Profit', taka(d.profit)],
-  ]
-
   return (
     <>
       <h1>Dashboard</h1>
-      <label style={{ marginBottom: 12, width: 180 }}>
-        Month <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-      </label>
-
-      <div className="stats">
-        {stats.map(([label, value]) => (
-          <div className="stat" key={label}>
-            <div className="label">{label}</div>
-            <div className="value" style={label === 'Profit' ? { color: d.profit < 0 ? '#b91c1c' : '#166534' } : {}}>
-              {value}
-            </div>
-          </div>
-        ))}
+      <div className="row">
+        <label>Month <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>
       </div>
-      <p><small>Profit = Revenue − Refunds − Cost of goods − Expenses</small></p>
 
-      <h3>Top selling SKUs</h3>
-      <table>
-        <thead><tr><th>SKU</th><th>Units sold</th><th>Amount</th></tr></thead>
+      <h2>Profit for the month ({d.sale_count} sales)</h2>
+      <table className="report">
         <tbody>
-          {d.top_products.map((p) => (
-            <tr key={p.sku}><td>{p.sku}</td><td>{p.units}</td><td>{taka(p.amount)}</td></tr>
-          ))}
+          <tr><td>Revenue</td><td className="num">{taka(d.revenue)}</td></tr>
+          <tr><td>− Refunds</td><td className="num">{taka(d.refunds)}</td></tr>
+          <tr><td>− Cost of goods</td><td className="num">{taka(d.cogs)}</td></tr>
+          <tr><td>− Expenses</td><td className="num">{taka(d.expenses)}</td></tr>
+          <tr className="profit"><td>= Profit</td><td className={d.profit < 0 ? 'num low' : 'num'}>{taka(d.profit)}</td></tr>
         </tbody>
       </table>
+      <br />
 
-      <h3>Low stock (5 or fewer)</h3>
-      <table>
-        <thead><tr><th>SKU</th><th>In stock</th></tr></thead>
+      <h2>Top 5 selling products</h2>
+      <table className="report">
+        <thead><tr><th>SKU</th><th className="num">Units sold</th><th className="num">Amount</th></tr></thead>
+        <tbody>
+          {d.top_products.map((p) => (
+            <tr key={p.sku}><td>{p.sku}</td><td className="num">{p.units}</td><td className="num">{taka(p.amount)}</td></tr>
+          ))}
+          {d.top_products.length === 0 && <tr><td colSpan="3" className="empty">No sales this month</td></tr>}
+        </tbody>
+      </table>
+      <br />
+
+      <h2>Low stock (5 or fewer)</h2>
+      <table className="report">
+        <thead><tr><th>SKU</th><th className="num">In stock</th></tr></thead>
         <tbody>
           {d.low_stock.map((p) => (
-            <tr key={p.sku} className="low"><td>{p.sku}</td><td>{p.quantity}</td></tr>
+            <tr key={p.sku}><td>{p.sku}</td><td className="num">{p.quantity}</td></tr>
           ))}
+          {d.low_stock.length === 0 && <tr><td colSpan="2" className="empty">Nothing is low</td></tr>}
         </tbody>
       </table>
     </>

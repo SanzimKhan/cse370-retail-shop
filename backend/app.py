@@ -15,6 +15,7 @@ from routes.expenses import expenses_bp  # Sanzim  - expenses
 from routes.reports import reports_bp    # Sanzim  - dashboard
 from routes.products import products_bp  # Mahir   - products / stock
 from routes.purchases import purchases_bp  # Mahir - purchases (stock in)
+from routes.stock import stock_bp        # Mahir   - stock report
 from routes.sales import sales_bp        # Mafi    - sales + payments
 from routes.returns import returns_bp    # Mafi    - returns
 
@@ -35,7 +36,7 @@ app = Flask(__name__)
 app.json = JSONProvider(app)
 app.secret_key = "cse370-retail-shop-secret"  # signs the login cookie (session)
 
-for bp in [auth_bp, expenses_bp, reports_bp, products_bp, purchases_bp, sales_bp, returns_bp]:
+for bp in [auth_bp, expenses_bp, reports_bp, products_bp, purchases_bp, stock_bp, sales_bp, returns_bp]:
     app.register_blueprint(bp, url_prefix="/api")
 
 if __name__ == "__main__":

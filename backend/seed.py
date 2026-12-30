@@ -15,6 +15,7 @@ from db import DB_CONFIG
 # 1) Run schema.sql. Connect WITHOUT a database, because schema.sql creates it.
 config = dict(DB_CONFIG)
 config.pop("database")
+config["cursorclass"] = pymysql.cursors.Cursor  # do not print all the CREATE TABLE text
 conn = pymysql.connect(**config)
 
 with open("schema.sql", encoding="utf-8") as f:

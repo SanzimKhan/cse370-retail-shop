@@ -28,7 +28,8 @@ def create_return():
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT discount, total FROM sale WHERE invoice_no = %s", (invoice_no,))
+            # FOR UPDATE locks this sale until commit, so two returns cannot run at once
+            cur.execute("SELECT discount, total FROM sale WHERE invoice_no = %s FOR UPDATE", (invoice_no,))
             sale = cur.fetchone()
             if sale is None:
                 raise ValueError("Invoice not found")

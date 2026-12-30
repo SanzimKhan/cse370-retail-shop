@@ -4,6 +4,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Products from './pages/Products'
 import Purchases from './pages/Purchases'
+import Stock from './pages/Stock'
 import NewSale from './pages/NewSale'
 import Sales from './pages/Sales'
 import Returns from './pages/Returns'
@@ -17,6 +18,7 @@ const PAGES = [
   { key: 'returns', label: 'Returns', component: Returns },
   { key: 'products', label: 'Products', component: Products },
   { key: 'purchases', label: 'Purchases', component: Purchases, adminOnly: true },
+  { key: 'stock', label: 'Stock Report', component: Stock },
   { key: 'expenses', label: 'Expenses', component: Expenses },
   { key: 'dashboard', label: 'Dashboard', component: Dashboard, adminOnly: true },
   { key: 'staff', label: 'Staff', component: Staff, adminOnly: true },
@@ -35,6 +37,7 @@ export default function App() {
   async function logout() {
     await api('/logout', 'POST')
     setUser(null)
+    setPage('newsale')
   }
 
   if (checking) return null
@@ -44,25 +47,24 @@ export default function App() {
   const Current = (visible.find((p) => p.key === page) || visible[0]).component
 
   return (
-    <div className="layout">
-      <nav className="sidebar">
-        <h2>Retail Shop</h2>
+    <>
+      <header className="topbar">
+        <b>Retail Shop</b>
+        <span>
+          {user.full_name} ({user.role})
+          <button onClick={logout}>Log out</button>
+        </span>
+      </header>
+      <nav className="menu">
         {visible.map((p) => (
           <button key={p.key} className={p.key === page ? 'active' : ''} onClick={() => setPage(p.key)}>
             {p.label}
           </button>
         ))}
-        <div className="who">
-          {user.full_name}
-          <br />
-          <small>{user.role}</small>
-          <br />
-          <button className="link" onClick={logout}>Log out</button>
-        </div>
       </nav>
       <main>
         <Current user={user} />
       </main>
-    </div>
+    </>
   )
 }

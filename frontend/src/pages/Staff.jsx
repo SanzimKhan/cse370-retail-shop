@@ -1,6 +1,7 @@
 // Owner: Sanzim  -  admin adds staff (Admin or Cashier) and can deactivate them
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import Message from '../Message'
 
 const EMPTY = { username: '', full_name: '', password: '', role: 'Cashier' }
 
@@ -38,10 +39,9 @@ export default function Staff({ user }) {
   return (
     <>
       <h1>Staff</h1>
-      {msg.error && <div className="error">{msg.error}</div>}
-      {msg.ok && <div className="ok">{msg.ok}</div>}
+      <Message msg={msg} />
 
-      <form className="card row" onSubmit={add}>
+      <form className="box row" onSubmit={add}>
         <label>Username <input value={form.username} onChange={set('username')} required /></label>
         <label>Full name <input value={form.full_name} onChange={set('full_name')} required /></label>
         <label>Password <input type="password" value={form.password} onChange={set('password')} required /></label>
@@ -54,7 +54,7 @@ export default function Staff({ user }) {
         <button className="btn">Add staff</button>
       </form>
 
-      <table>
+      <div className="scroll"><table>
         <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead>
         <tbody>
           {staff.map((s) => (
@@ -63,10 +63,10 @@ export default function Staff({ user }) {
               <td>{s.username}</td>
               <td>{s.full_name}</td>
               <td>{s.role_name}</td>
-              <td><span className={'badge ' + (s.status === 'active' ? 'green' : 'red')}>{s.status}</span></td>
+              <td>{s.status}</td>
               <td>
                 {s.staff_id !== user.staff_id && (
-                  <button className="btn small gray" onClick={() => toggle(s.staff_id)}>
+                  <button className="btn small plain" onClick={() => toggle(s.staff_id)}>
                     {s.status === 'active' ? 'Deactivate' : 'Activate'}
                   </button>
                 )}
@@ -74,7 +74,7 @@ export default function Staff({ user }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   )
 }

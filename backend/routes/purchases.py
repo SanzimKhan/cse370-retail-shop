@@ -54,6 +54,9 @@ def create_purchase():
     items = request.get_json().get("items", [])
     if not items:
         return jsonify(error="Add at least one item"), 400
+    skus = [it["sku"] for it in items]
+    if len(set(skus)) != len(skus):   # the primary key is (p_id, sku)
+        return jsonify(error="The same SKU is on two lines. Put it on one line."), 400
 
     conn = get_db()
     try:
@@ -97,7 +100,8 @@ def receive_purchase(p_id):
     conn = get_db()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT status FROM purchase WHERE p_id = %s", (p_id,))
+            # FOR UPDATE locks this row, so a double click cannot add the stock twice
+            cur.execute("SELECT status FROM purchase WHERE p_id = %s FOR UPDATE", (p_id,))
             row = cur.fetchone()
             if row is None:
                 return jsonify(error="Purchase not found"), 404
