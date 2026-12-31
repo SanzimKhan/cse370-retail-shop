@@ -1,0 +1,127 @@
+RETAIL SHOP MANAGEMENT SYSTEM - SQL QUERIES BY MEMBER
+CSE370, Group 4
+
+These are the main queries of each feature. In the code the values are
+passed with %s. Here they are replaced with example values, and some
+queries show fewer columns, so that they are easy to read and run.
+
+To run one: phpMyAdmin -> retail_shop -> SQL tab.
+SELECT only reads data. INSERT and UPDATE change data. To try one without
+keeping the change, see the last section.
+
+
+======================================================================
+1. MD. SANZIM RAHMAN KHAN (21301114)
+   Login and Staff, Expenses, Dashboard
+======================================================================
+
+-- Login: find the user and the role (backend/routes/auth.py)
+SELECT s.staff_id, s.username, s.password_hash, s.status, r.role_name
+FROM staff s JOIN role r ON s.role_id = r.role_id
+WHERE s.username = 'admin';
+
+-- Activate or deactivate a staff member (backend/routes/auth.py)
+UPDATE staff
+SET status = IF(status = 'active', 'inactive', 'active')
+WHERE staff_id = 2;
+
+-- Add an expense (backend/routes/expenses.py)
+INSERT INTO expense (amount, expense_date, description, cat_id, staff_id)
+VALUES (500, '2026-12-31', 'Test expense', 1, 1);
+
+-- Total expense of each category in a month (backend/routes/expenses.py)
+SELECT c.name AS category, SUM(e.amount) AS total
+FROM expense e JOIN expense_category c ON e.cat_id = c.cat_id
+WHERE DATE_FORMAT(e.expense_date, '%Y-%m') = '2026-12'
+GROUP BY c.name
+ORDER BY total DESC;
+
+-- Top 5 selling products of a month (backend/routes/reports.py)
+SELECT si.sku, SUM(si.quantity) AS units, SUM(si.subtotal) AS amount
+FROM sale_item si JOIN sale s ON si.invoice_no = s.invoice_no
+WHERE DATE_FORMAT(s.sale_date, '%Y-%m') = '2026-12'
+GROUP BY si.sku
+ORDER BY units DESC
+LIMIT 5;
+
+
+======================================================================
+2. DEWAN MAFINAZ ZANNAT MAFI (23216001)
+   New Sale, Sales History, Returns
+======================================================================
+
+-- Reduce stock in a sale, only if there is enough (backend/routes/sales.py)
+UPDATE product_variant
+SET quantity = quantity - 2
+WHERE sku = 'TSH-BLK-M' AND quantity >= 2;
+
+-- Sales history (backend/routes/sales.py)
+SELECT s.invoice_no, s.sale_date, s.total, s.status,
+       st.full_name AS staff_name, p.method
+FROM sale s
+JOIN staff st ON s.staff_id = st.staff_id
+LEFT JOIN payment p ON p.invoice_no = s.invoice_no
+ORDER BY s.invoice_no DESC;
+
+-- Items of one invoice, with the returned quantity (backend/routes/sales.py)
+SELECT si.sku, si.quantity, si.unit_price, si.subtotal,
+       COALESCE(SUM(ri.quantity), 0) AS returned_qty
+FROM sale_item si
+LEFT JOIN return_item ri
+       ON ri.invoice_no = si.invoice_no AND ri.sku = si.sku
+WHERE si.invoice_no = 1
+GROUP BY si.sku, si.quantity, si.unit_price, si.subtotal;
+
+-- List of returns with the total refund (backend/routes/returns.py)
+SELECT r.return_id, r.invoice_no, r.return_date,
+       SUM(ri.quantity) AS items, SUM(ri.refund_amount) AS refund_total
+FROM prod_return r
+JOIN return_item ri ON ri.return_id = r.return_id
+GROUP BY r.return_id, r.invoice_no, r.return_date;
+
+
+======================================================================
+3. MAHIR LABIB CHOWDHURY (24101680)
+   Products, Purchases, Stock Report
+======================================================================
+
+-- Search products (backend/routes/products.py)
+SELECT sku, size, color, quantity, selling_price
+FROM product_variant
+WHERE sku LIKE '%black%' OR color LIKE '%black%' OR size LIKE '%black%'
+ORDER BY sku;
+
+-- Add a product (backend/routes/products.py)
+INSERT INTO product_variant (sku, size, color, quantity, selling_price)
+VALUES ('CAP-RED-S', 'S', 'Red', 0, 200);
+
+-- Receive a purchase: add its items to the stock (backend/routes/purchases.py)
+-- The app checks the status first. Running this by hand adds the stock again.
+UPDATE product_variant pv
+JOIN purchase_item pi ON pv.sku = pi.sku
+SET pv.quantity = pv.quantity + pi.quantity
+WHERE pi.p_id = 1;
+
+-- Stock report (backend/routes/stock.py)
+SELECT pv.sku, pv.quantity AS in_stock,
+       (SELECT COALESCE(SUM(pi.quantity), 0)
+        FROM purchase_item pi JOIN purchase p ON pi.p_id = p.p_id
+        WHERE pi.sku = pv.sku AND p.status = 'received') AS purchased,
+       (SELECT COALESCE(SUM(si.quantity), 0)
+        FROM sale_item si WHERE si.sku = pv.sku) AS sold,
+       (SELECT COALESCE(SUM(ri.quantity), 0)
+        FROM return_item ri WHERE ri.sku = pv.sku) AS returned
+FROM product_variant pv
+ORDER BY pv.quantity;
+
+
+======================================================================
+TRY AN UPDATE WITHOUT KEEPING THE CHANGE
+Run all four statements together.
+======================================================================
+
+START TRANSACTION;
+UPDATE product_variant SET quantity = quantity - 2
+WHERE sku = 'TSH-BLK-M' AND quantity >= 2;
+SELECT sku, quantity FROM product_variant WHERE sku = 'TSH-BLK-M';
+ROLLBACK;
